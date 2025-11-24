@@ -3,8 +3,7 @@ import  path  from 'path';
 import config from "./config";
 import { RouteHandler, routes } from "./helper/RouteHandler";
 import "./routes"
-
-
+import findDynamicRoute from "./helper/dynamicRouteHandler";
 
 
 
@@ -20,7 +19,12 @@ const server: Server = http.createServer((req: IncomingMessage, res: ServerRespo
         handler(req,res)
 
         
-    } else {
+    } else if (findDynamicRoute(method,path)) {
+        const match = findDynamicRoute(method, path);
+        (req as any).params = match?.params;
+        match?.handler(req,res)
+    }
+    else {
         res.writeHead(404, { "content-type": "application/json" })
         res.end(
             JSON.stringify({
